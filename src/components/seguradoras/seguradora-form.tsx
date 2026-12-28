@@ -45,8 +45,7 @@ export default function SeguradoraForm({
             bairro: "",
             cidade: "",
             estado: ""
-        },
-        idCorretor: undefined
+        }
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -85,8 +84,7 @@ export default function SeguradoraForm({
                 telefone: seguradora.telefone || "",
                 susep: "",
                 site: "",
-                endereco: enderecoObj,
-                idCorretor: undefined
+                endereco: enderecoObj
             });
         }
     }, [seguradora, mode]);
@@ -249,8 +247,7 @@ export default function SeguradoraForm({
                         estado: formData.endereco.estado,
                         cep: formData.endereco.cep.replace(/\D/g, "")
                     }
-                }),
-                ...(formData.idCorretor && { idCorretor: formData.idCorretor })
+                })
             };
 
             await onSubmit(dataToSubmit);

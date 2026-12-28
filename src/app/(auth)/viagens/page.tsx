@@ -44,6 +44,7 @@ import { ptBR } from "date-fns/locale";
 import { useAlert } from "@/contexts/AlertContext";
 import { usePermissions } from "@/hooks/use-permissions";
 import type { ModuloSistema } from "@/types/api";
+import { DataFilters } from "@/components/composed/DataFilters";
 
 export default function ViagensPage() {
   const router = useRouter();
@@ -217,82 +218,65 @@ export default function ViagensPage() {
         </div>
       </div>
 
-      {/* Filtros */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
-            Filtros
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Campo de busca em linha separada */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Buscar</label>
-            <div className="relative">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="CE, BL, Navio, Armador..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg bg-white text-gray-900 placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Filtros em grid de 3 colunas */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Status</label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="planejada">Planejada</SelectItem>
-                  <SelectItem value="em_transito">Em Trânsito</SelectItem>
-                  <SelectItem value="chegada">Chegada</SelectItem>
-                  <SelectItem value="descarregado">Descarregado</SelectItem>
-                  <SelectItem value="finalizada">Finalizada</SelectItem>
-                  <SelectItem value="cancelada">Cancelada</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Modal</label>
-              <Select value={modalFilter} onValueChange={setModalFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o modal" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="M">Marítimo</SelectItem>
-                  <SelectItem value="T">Terrestre</SelectItem>
-                  <SelectItem value="A">Aéreo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">Origem</label>
-              <Select value={origemFilter} onValueChange={setOrigemFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione a origem" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas</SelectItem>
-                  <SelectItem value="SISCOMEX">SISCOMEX</SelectItem>
-                  <SelectItem value="MANUAL">Manual</SelectItem>
-                  <SelectItem value="API">API</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <DataFilters
+        fields={[
+          { type: "search", name: "search", placeholder: "CE, BL, Navio, Armador..." },
+          {
+            type: "select",
+            name: "status",
+            label: "Status",
+            placeholder: "Todos os status",
+            options: [
+              { value: "planejada", label: "Planejada" },
+              { value: "em_transito", label: "Em Trânsito" },
+              { value: "chegada", label: "Chegada" },
+              { value: "descarregado", label: "Descarregado" },
+              { value: "finalizada", label: "Finalizada" },
+              { value: "cancelada", label: "Cancelada" },
+            ],
+          },
+          {
+            type: "select",
+            name: "modal",
+            label: "Modal",
+            placeholder: "Todos os modais",
+            options: [
+              { value: "M", label: "Marítimo" },
+              { value: "T", label: "Terrestre" },
+              { value: "A", label: "Aéreo" },
+            ],
+          },
+          {
+            type: "select",
+            name: "origem",
+            label: "Origem",
+            placeholder: "Todas as origens",
+            options: [
+              { value: "SISCOMEX", label: "SISCOMEX" },
+              { value: "MANUAL", label: "Manual" },
+              { value: "API", label: "API" },
+            ],
+          },
+        ]}
+        values={{
+          search: searchTerm,
+          status: statusFilter === "all" ? undefined : statusFilter,
+          modal: modalFilter === "all" ? undefined : modalFilter,
+          origem: origemFilter === "all" ? undefined : origemFilter,
+        }}
+        onChange={(v) => {
+          setSearchTerm((v.search as string) ?? "");
+          setStatusFilter((v.status as string) || "all");
+          setModalFilter((v.modal as string) || "all");
+          setOrigemFilter((v.origem as string) || "all");
+        }}
+        onReset={() => {
+          setSearchTerm("");
+          setStatusFilter("all");
+          setModalFilter("all");
+          setOrigemFilter("all");
+        }}
+      />
 
       {/* Tabela de Viagens */}
       <Card>

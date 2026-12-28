@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "@heroicons/react/24/outline";
 import { EmpresaTable } from "./components/EmpresaTable";
 import { EmpresaForm } from "./components/EmpresaForm";
 import { listarEmpresas } from "@/lib/empresas/api";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
+import { DataFilters } from "@/components/composed/DataFilters";
 import type { Empresa, EmpresaFilters } from "@/types/empresa";
 
 export default function EmpresasPage() {
@@ -107,52 +108,31 @@ export default function EmpresasPage() {
       </div>
 
       {/* Filtros */}
-      <div className="mt-6 bg-white shadow rounded-lg p-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {/* Busca */}
-          <div className="sm:col-span-2">
-            <label htmlFor="search" className="sr-only">
-              Buscar
-            </label>
-            <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                name="search"
-                id="search"
-                className="block w-full rounded-md border-gray-300 pl-10 focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-                placeholder="Buscar por razão social, CNPJ..."
-                value={filters.search}
-                onChange={(e) => handleSearch(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Filtro de Status */}
-          <div>
-            <label htmlFor="status" className="sr-only">
-              Status
-            </label>
-            <select
-              id="status"
-              name="status"
-              className="block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-              value={filters.status || ""}
-              onChange={(e) =>
-                handleFilterStatus(
-                  e.target.value ? (e.target.value as any) : undefined
-                )
-              }
-            >
-              <option value="">Todos os status</option>
-              <option value="ativo">Ativo</option>
-              <option value="inativo">Inativo</option>
-              <option value="suspenso">Suspenso</option>
-            </select>
-          </div>
-        </div>
+      <div className="mt-6">
+        <DataFilters
+          fields={[
+            { type: "search", name: "search", placeholder: "Buscar por razão social, CNPJ..." },
+            {
+              type: "select",
+              name: "status",
+              label: "Status",
+              placeholder: "Todos os status",
+              options: [
+                { value: "ativo", label: "Ativo" },
+                { value: "inativo", label: "Inativo" },
+                { value: "suspenso", label: "Suspenso" },
+              ],
+            },
+          ]}
+          values={{ search: filters.search, status: filters.status }}
+          onChange={(v) => setFilters((prev) => ({
+            ...prev,
+            search: (v.search as string) ?? "",
+            status: (v.status as any) || undefined,
+            page: 1,
+          }))}
+          onReset={() => setFilters({ search: "", status: undefined, page: 1, limit: filters.limit })}
+        />
       </div>
 
       {/* Tabela */}

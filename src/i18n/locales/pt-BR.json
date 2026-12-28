@@ -1,0 +1,77 @@
+{
+  "common": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "confirm": "Confirmar",
+    "close": "Fechar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "loading": "Carregando...",
+    "noData": "Nenhum dado encontrado",
+    "yes": "Sim",
+    "no": "Não",
+    "back": "Voltar",
+    "next": "Avançar",
+    "submit": "Enviar",
+    "create": "Criar",
+    "update": "Atualizar",
+    "actions": "Ações",
+    "status": "Status",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "all": "Todos",
+    "language": "Idioma"
+  },
+  "auth": {
+    "login": "Entrar",
+    "logout": "Sair",
+    "email": "E-mail",
+    "password": "Senha",
+    "forgotPassword": "Esqueci minha senha",
+    "rememberMe": "Lembrar de mim",
+    "loginTitle": "Acessar a plataforma",
+    "loginSubtitle": "Use suas credenciais para entrar",
+    "loginError": "Credenciais inválidas",
+    "loginSuccess": "Bem-vindo!"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "containers": "Containers",
+    "trips": "Viagens",
+    "averbacoes": "Averbações",
+    "clients": "Clientes",
+    "insurers": "Seguradoras",
+    "users": "Usuários",
+    "profiles": "Perfis",
+    "parameters": "Parâmetros",
+    "reports": "Relatórios",
+    "audit": "Auditoria",
+    "settings": "Configurações"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Visão geral das operações",
+    "kpis": {
+      "containers": "Containers ativos",
+      "trips": "Viagens em curso",
+      "averbacoes": "Averbações do mês",
+      "premio": "Prêmio acumulado"
+    }
+  },
+  "profile": {
+    "myProfile": "Meu perfil",
+    "languagePreference": "Preferência de idioma",
+    "languageUpdated": "Idioma atualizado",
+    "languageUpdateError": "Não foi possível atualizar o idioma"
+  },
+  "wizard": {
+    "semTaxa": "sem taxa",
+    "selecioneSeguradora": "Selecione uma seguradora no Passo 1 para calcular os prêmios.",
+    "tiposSemTaxaTitulo": "Tipos sem taxa cadastrada",
+    "tiposSemTaxaBody": "A seguradora selecionada não tem taxa cadastrada para: {{tipos}}. Esses containers ficarão com prêmio zero até você cadastrar.",
+    "previewBackend": "Prévia calculada no front com as taxas da seguradora. O valor final é recalculado no backend ao criar a averbação.",
+    "cadastrarTaxas": "Cadastrar taxas"
+  }
+}

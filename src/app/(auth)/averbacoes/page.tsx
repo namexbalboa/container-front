@@ -8,6 +8,7 @@ import { EyeIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { useAlert } from "@/contexts/AlertContext";
 import { apiService } from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/format-utils";
+import { DataFilters } from "@/components/composed/DataFilters";
 import type {
   Averbacao,
   AverbacaoFilters,
@@ -161,16 +162,6 @@ export default function AverbacoesPage() {
     }
   };
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = event.target;
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleApplyFilters = () => {
-    setActiveFilters(filters);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  };
-
   const handleClearFilters = () => {
     setFilters(defaultFilters);
     setActiveFilters(defaultFilters);
@@ -307,133 +298,63 @@ export default function AverbacoesPage() {
         </Link>
       </div>
 
+      <DataFilters
+        fields={[
+          { type: "search", name: "search", placeholder: "Número ou referência (ex: AVB-2025-001)" },
+          {
+            type: "select",
+            name: "status",
+            label: "Status",
+            placeholder: "Todos os status",
+            options: [
+              { value: "pendente", label: "Pendente" },
+              { value: "aprovada", label: "Aprovada" },
+              { value: "rejeitada", label: "Rejeitada" },
+              { value: "cancelada", label: "Cancelada" },
+            ],
+          },
+          {
+            type: "select",
+            name: "clienteId",
+            label: "Empresa",
+            placeholder: "Todas as empresas",
+            options: clientes.map((c) => ({ value: c.idCliente, label: c.razaoSocial })),
+          },
+          {
+            type: "select",
+            name: "seguradoraId",
+            label: "Seguradora",
+            placeholder: "Todas as seguradoras",
+            options: seguradoras.map((s) => ({ value: s.idSeguradora, label: s.nomeSeguradora })),
+          },
+          { type: "dateRange", name: "data", label: "Período" },
+        ]}
+        values={{
+          search: filters.search,
+          status: filters.status,
+          clienteId: filters.clienteId,
+          seguradoraId: filters.seguradoraId,
+          dataFrom: filters.dataInicio,
+          dataTo: filters.dataFim,
+        }}
+        onChange={(v) => {
+          const next: FiltersState = {
+            search: (v.search as string) ?? "",
+            status: (v.status as string) ?? "",
+            clienteId: (v.clienteId as string) ?? "",
+            seguradoraId: (v.seguradoraId as string) ?? "",
+            dataInicio: (v.dataFrom as string) ?? "",
+            dataFim: (v.dataTo as string) ?? "",
+          };
+          setFilters(next);
+          setActiveFilters(next);
+          setPagination((prev) => ({ ...prev, page: 1 }));
+        }}
+        onReset={handleClearFilters}
+      />
+
       <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-        <div className="space-y-4 p-6">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1">
-              <label htmlFor="search" className="text-sm font-medium text-zinc-700">
-                Buscar (número ou referência)
-              </label>
-              <input
-                id="search"
-                name="search"
-                type="text"
-                value={filters.search}
-                onChange={handleInputChange}
-                placeholder="Ex: AVB-2025-001"
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="status" className="text-sm font-medium text-zinc-700">
-                Status
-              </label>
-              <select
-                id="status"
-                name="status"
-                value={filters.status}
-                onChange={handleInputChange}
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              >
-                <option value="">Todos</option>
-                <option value="pendente">Pendente</option>
-                <option value="aprovada">Aprovada</option>
-                <option value="rejeitada">Rejeitada</option>
-                <option value="cancelada">Cancelada</option>
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="clienteId" className="text-sm font-medium text-zinc-700">
-                Empresa
-              </label>
-              <select
-                id="clienteId"
-                name="clienteId"
-                value={filters.clienteId}
-                onChange={handleInputChange}
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              >
-                <option value="">Todas</option>
-                {clientes.map((cliente) => (
-                  <option key={cliente.idCliente} value={cliente.idCliente}>
-                    {cliente.razaoSocial}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="seguradoraId" className="text-sm font-medium text-zinc-700">
-                Seguradora
-              </label>
-              <select
-                id="seguradoraId"
-                name="seguradoraId"
-                value={filters.seguradoraId}
-                onChange={handleInputChange}
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              >
-                <option value="">Todas</option>
-                {seguradoras.map((seguradora) => (
-                  <option key={seguradora.idSeguradora} value={seguradora.idSeguradora}>
-                    {seguradora.nomeSeguradora}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1">
-              <label htmlFor="dataInicio" className="text-sm font-medium text-zinc-700">
-                Data de início
-              </label>
-              <input
-                id="dataInicio"
-                name="dataInicio"
-                type="date"
-                value={filters.dataInicio}
-                onChange={handleInputChange}
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label htmlFor="dataFim" className="text-sm font-medium text-zinc-700">
-                Data de fim
-              </label>
-              <input
-                id="dataFim"
-                name="dataFim"
-                type="date"
-                value={filters.dataFim}
-                onChange={handleInputChange}
-                className="block w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:ring-offset-1"
-            >
-              Limpar filtros
-            </button>
-            <button
-              type="button"
-              onClick={handleApplyFilters}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-            >
-              Aplicar filtros
-            </button>
-          </div>
-
+        <div className="flex items-center justify-end border-b border-zinc-200 bg-zinc-50 px-6 py-3">
           <div className="flex items-center gap-2 text-sm text-zinc-600">
             <span>Itens por página</span>
             <select

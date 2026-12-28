@@ -52,17 +52,6 @@ import {
     HistoricoStats
 } from "@/types/api";
 import {
-    ParametroSeguro,
-    CreateParametroSeguroData,
-    UpdateParametroSeguroData,
-    CreateParametroSeguroBatchData,
-    CreateParametroSeguroBatchResponse,
-    CalculoSeguroRequest,
-    CalculoSeguroResponse,
-    ParametroSeguroFilters,
-    ParametroSeguroListResponse
-} from "@/types/parametro-seguro";
-import {
     Perfil,
     PerfilFilters,
     PerfilCreate,
@@ -700,43 +689,20 @@ class ApiService {
         return this.get<Cliente>(`/clientes/${id}/filiais`);
     }
 
-    // Métodos para parâmetros de seguro (ClienteContainerSeguro)
-    async getParametrosSeguroCliente(idCliente: number) {
-        return this.get<ClienteContainerSeguro[]>(`/parametros-seguro/cliente/${idCliente}`);
+    // Taxas seguradora × tipo de container (Fase 7)
+    async getSeguradoraTaxas(idSeguradora: number) {
+        return this.get<any[]>(`/seguradoras/${idSeguradora}/taxas`);
     }
 
-    async getParametroSeguro(idCliente: number, idTipoContainer: number) {
-        return this.get<ClienteContainerSeguro>(`/parametros-seguro/cliente/${idCliente}/tipo/${idTipoContainer}`);
+    async upsertSeguradoraTaxas(
+        idSeguradora: number,
+        taxas: Array<{ idTipoContainer: number; taxaPercentual: number; ativo?: boolean }>
+    ) {
+        return this.put<any[]>(`/seguradoras/${idSeguradora}/taxas`, { taxas });
     }
 
-    async getHistoricoParametroSeguro(idCliente: number, idTipoContainer: number) {
-        return this.get<ClienteContainerSeguro[]>(`/parametros-seguro/cliente/${idCliente}/tipo/${idTipoContainer}/historico`);
-    }
-
-    async createParametroSeguro(data: ClienteContainerSeguroCreate) {
-        return this.post<ClienteContainerSeguro>("/parametros-seguro", data);
-    }
-
-    async createParametrosPadrao(idCliente: number) {
-        return this.post<{ created: number; parametros: ClienteContainerSeguro[] }>(
-            `/parametros-seguro/cliente/${idCliente}/criar-padrao`,
-            {}
-        );
-    }
-
-    async updateParametroSeguro(idCliente: number, idTipoContainer: number, data: ClienteContainerSeguroUpdate) {
-        return this.put<ClienteContainerSeguro>(
-            `/parametros-seguro/cliente/${idCliente}/tipo/${idTipoContainer}`,
-            data
-        );
-    }
-
-    async deleteParametroSeguro(idCliente: number, idTipoContainer: number) {
-        return this.delete<void>(`/parametros-seguro/cliente/${idCliente}/tipo/${idTipoContainer}`);
-    }
-
-    async getEstatisticasParametrosSeguro() {
-        return this.get<any>("/parametros-seguro/estatisticas");
+    async deleteSeguradoraTaxa(idSeguradora: number, idTipoContainer: number) {
+        return this.delete<void>(`/seguradoras/${idSeguradora}/taxas/${idTipoContainer}`);
     }
 
     // Métodos específicos para seguradoras v2
@@ -945,42 +911,6 @@ class ApiService {
     async getHistoricoStats(periodo?: number) {
         const params = periodo ? { periodo } : undefined;
         return this.get<HistoricoStats>("/historico/stats", params);
-    }
-
-    // ====================================
-    // PARÂMETROS DE SEGURO
-    // ====================================
-
-    async getParametrosSeguro(filters?: ParametroSeguroFilters) {
-        return this.get<ParametroSeguroListResponse>("/parametros-seguro", filters);
-    }
-
-    async getParametrosSeguroAtivos() {
-        return this.get<{ data: ParametroSeguro[] }>("/parametros-seguro/ativos");
-    }
-
-    async getParametroSeguroGeralById(id: number) {
-        return this.get<{ data: ParametroSeguro }>(`/parametros-seguro/${id}`);
-    }
-
-    async createParametroSeguroGeral(data: CreateParametroSeguroData) {
-        return this.post<{ data: ParametroSeguro }>("/parametros-seguro", data);
-    }
-
-    async createParametrosSeguroBatch(data: CreateParametroSeguroBatchData) {
-        return this.post<CreateParametroSeguroBatchResponse>("/parametros-seguro/batch", data);
-    }
-
-    async updateParametroSeguroGeral(id: number, data: UpdateParametroSeguroData) {
-        return this.put<{ data: ParametroSeguro }>(`/parametros-seguro/${id}`, data);
-    }
-
-    async deleteParametroSeguroGeral(id: number) {
-        return this.delete(`/parametros-seguro/${id}`);
-    }
-
-    async calcularSeguro(data: CalculoSeguroRequest) {
-        return this.post<{ data: CalculoSeguroResponse }>("/parametros-seguro/calcular", data);
     }
 
     // ==================== PERFIS ====================

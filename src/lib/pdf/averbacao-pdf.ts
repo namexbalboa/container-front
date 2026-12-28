@@ -90,14 +90,9 @@ export function gerarPDFAverbacao(relatorio: AverbacaoRelatorio): void {
   yPosition += lineHeight;
 
   doc.setFont('helvetica', 'bold');
-  doc.text('CORRETOR:', col1X, yPosition);
+  doc.text('SEGURADORA:', col1X, yPosition);
   doc.setFont('helvetica', 'normal');
-  doc.text(safeString(relatorio.corretor), col1X + 25, yPosition);
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('SEGURADORA:', col2X, yPosition);
-  doc.setFont('helvetica', 'normal');
-  doc.text(safeString(relatorio.seguradora), col2X + 30, yPosition);
+  doc.text(safeString(relatorio.seguradora), col1X + 30, yPosition);
   yPosition += lineHeight;
 
   doc.setFont('helvetica', 'bold');

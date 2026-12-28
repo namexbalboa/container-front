@@ -15,10 +15,11 @@ import {
 import { ContainerTripSelection } from "../AverbacaoWizard";
 import { formatCurrency } from "@/lib/format-utils";
 import { apiService } from "@/lib/api";
-import { Cliente, ClienteContainerSeguro, AverbacaoRelatorio } from "@/types/api";
+import { Cliente, AverbacaoRelatorio } from "@/types/api";
 import { gerarPDFAverbacao } from "@/lib/pdf/averbacao-pdf";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useSeguradoraTaxas } from "@/hooks/use-seguradora-taxas";
 
 interface Step5EmissaoProps {
   data: {
@@ -74,7 +75,8 @@ export function Step5Emissao({ data, isSubmitting, onSubmit }: Step5EmissaoProps
   });
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [isLoadingCliente, setIsLoadingCliente] = useState(false);
-  const [parametrosSeguro, setParametrosSeguro] = useState<ClienteContainerSeguro[]>([]);
+  // Preview da taxa por tipo (Fase 8) — back continua sendo fonte de verdade no submit
+  const { taxaPorTipoNome } = useSeguradoraTaxas(data.seguradoraId);
 
   // Carregar dados do cliente
   useEffect(() => {
@@ -123,23 +125,6 @@ export function Step5Emissao({ data, isSubmitting, onSubmit }: Step5EmissaoProps
     loadCliente();
   }, [data.clienteId]);
 
-  // Carregar parâmetros de seguro
-  useEffect(() => {
-    const loadParametrosSeguro = async () => {
-      if (!data.clienteId) return;
-
-      try {
-        const response = await apiService.getParametrosSeguroCliente(data.clienteId);
-        if (response.success && response.data) {
-          setParametrosSeguro(response.data);
-        }
-      } catch (error) {
-        console.error("Erro ao carregar parâmetros de seguro:", error);
-      }
-    };
-
-    loadParametrosSeguro();
-  }, [data.clienteId]);
 
   // Função para gerar PDF de pré-visualização
   const handleGeneratePDFPreview = async () => {
@@ -158,9 +143,6 @@ export function Step5Emissao({ data, isSubmitting, onSubmit }: Step5EmissaoProps
         filial: cliente.nomeFantasia || cliente.razaoSocial,
         cnpjFilial: cliente.cnpj,
         mesReferencia: format(new Date(data.periodoInicio), "MMMM 'de' yyyy", { locale: ptBR }),
-        corretor: "N/A",
-        cpfCnpjCorretor: "",
-        comissaoCorretor: 0,
         segurado: cliente.razaoSocial,
         nomeFantasia: cliente.nomeFantasia,
         cnpj: cliente.cnpj,
@@ -187,30 +169,29 @@ export function Step5Emissao({ data, isSubmitting, onSubmit }: Step5EmissaoProps
         adicionalFracionamento: 0,
         custoApolice: 0,
 
-        // Tabela de embarques
-        embarques: data.containerTrips.map((ct) => {
-          const parametro = parametrosSeguro.find(
-            (p) => p.tipoContainer?.tipoContainer === ct.tipoContainer && p.ativo
-          );
-
-          return {
-            numeroAverbacao: "PRÉVIA",
-            nrContainer: ct.numeroContainer || "N/A",
-            tipoContainer: ct.tipoContainer || "N/A",
-            descricaoTipo: ct.tipoContainer,
-            medida: "",
-            dataEmbarque: ct.dataEmbarque || new Date().toISOString(),
-            portoOrigem: ct.portoOrigem || "N/A",
-            portoDestino: ct.portoDestino || "N/A",
-            modal: "M" as const,
-            nomeNavio: ct.navio || "N/A",
-            dataChegada: ct.dataChegadaPrevista,
-            freeTime: 0,
-            valorContainer: parametro ? Number(parametro.valorContainerDecimal) : 0,
-            taxaSeguro: parametro ? Number(parametro.taxaSeguro) : 0,
-            statusViagem: ct.statusViagem,
-            premio: ct.valorPremio || 0,
-          };
+        // Tabela de embarques (preview usando a matriz da seguradora)
+        embarques: data.containerTrips.map((ct: any) => {
+            const taxa = ct.tipoContainer ? taxaPorTipoNome.get(ct.tipoContainer) || 0 : 0;
+            const valorContainer = Number(ct.valorMercadoria ?? ct.valorContainer ?? 0);
+            const premio = taxa && valorContainer ? valorContainer * taxa : Number(ct.valorPremio) || 0;
+            return {
+                numeroAverbacao: "PRÉVIA",
+                nrContainer: ct.numeroContainer || "N/A",
+                tipoContainer: ct.tipoContainer || "N/A",
+                descricaoTipo: ct.tipoContainer,
+                medida: "",
+                dataEmbarque: ct.dataEmbarque || new Date().toISOString(),
+                portoOrigem: ct.portoOrigem || "N/A",
+                portoDestino: ct.portoDestino || "N/A",
+                modal: "M" as const,
+                nomeNavio: ct.navio || "N/A",
+                dataChegada: ct.dataChegadaPrevista,
+                freeTime: 0,
+                valorContainer,
+                taxaSeguro: taxa,
+                statusViagem: ct.statusViagem,
+                premio,
+            };
         }),
 
         // Totalizadores
@@ -411,12 +392,7 @@ export function Step5Emissao({ data, isSubmitting, onSubmit }: Step5EmissaoProps
           <div>
             <p className="text-xs font-medium text-zinc-600">Total Cobertura</p>
             <p className="mt-1 text-lg font-bold text-emerald-700">
-              {formatCurrency(data.containerTrips.reduce((sum, ct) => {
-                const parametro = parametrosSeguro.find(
-                  (p) => p.tipoContainer?.tipoContainer === ct.tipoContainer && p.ativo
-                );
-                return sum + Number(parametro?.valorContainerDecimal || 0);
-              }, 0))}
+              {formatCurrency(data.containerTrips.reduce((sum, ct: any) => sum + (Number(ct.valorContainer) || 0), 0))}
             </p>
           </div>
           <div>

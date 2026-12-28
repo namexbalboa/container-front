@@ -9,7 +9,7 @@ import { apiService } from "@/lib/api";
 import { generateAverbacaoPdf } from "@/lib/reports/averbacao-report";
 import { gerarPDFAverbacao } from "@/lib/pdf/averbacao-pdf";
 import { formatCurrency, formatDate } from "@/lib/format-utils";
-import type { Averbacao, Cliente, ClienteContainerSeguro } from "@/types/api";
+import type { Averbacao, Cliente } from "@/types/api";
 
 import { AverbacaoContainersTable } from "../components/AverbacaoContainersTable";
 import { AverbacaoHistorySection } from "../components/AverbacaoHistorySection";
@@ -39,7 +39,6 @@ export default function DetalheAverbacaoPage() {
   const [loading, setLoading] = useState(true);
   const [pdfLoading, setPdfLoading] = useState(false);
   const [recalcularDialogOpen, setRecalcularDialogOpen] = useState(false);
-  const [parametrosSeguro, setParametrosSeguro] = useState<ClienteContainerSeguro[]>([]);
 
   const averbacaoId = Number(params?.id);
   
@@ -65,23 +64,7 @@ export default function DetalheAverbacaoPage() {
     loadAverbacao();
   }, [averbacaoId, showAlert]);
 
-  // Carregar parâmetros de seguro quando averbação for carregada
-  useEffect(() => {
-    const loadParametrosSeguro = async () => {
-      if (!averbacao?.clienteId) return;
-
-      try {
-        const response = await apiService.getParametrosSeguroCliente(averbacao.clienteId);
-        if (response.success && response.data) {
-          setParametrosSeguro(response.data);
-        }
-      } catch (error) {
-        console.error("Erro ao carregar parâmetros de seguro:", error);
-      }
-    };
-
-    loadParametrosSeguro();
-  }, [averbacao?.clienteId]);
+  // Fase 7: cálculo é responsabilidade do back. Os valores já estão na averbação.
 
   const containersCount = useMemo(() => {
     if (!averbacao) return 0;
@@ -416,7 +399,7 @@ export default function DetalheAverbacaoPage() {
             Lista dos containers e viagens vinculados ao período selecionado.
           </p>
         </div>
-        <AverbacaoContainersTable averbacao={averbacao} parametrosSeguro={parametrosSeguro} />
+        <AverbacaoContainersTable averbacao={averbacao} />
       </section>
 
       <AverbacaoHistorySection averbacao={averbacao} />

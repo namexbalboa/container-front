@@ -447,11 +447,6 @@ export interface Averbacao {
         seguradora?: {
             idSeguradora?: number;
             nomeSeguradora?: string;
-            corretor?: {
-                nome?: string;
-                cpfCnpj?: string;
-                comissaoPercentual?: number;
-            };
         };
         filial?: {
             idFilial?: number;
@@ -569,9 +564,6 @@ export interface AverbacaoRelatorio {
     filial: string;
     cnpjFilial: string;
     mesReferencia: string;
-    corretor: string;
-    cpfCnpjCorretor: string;
-    comissaoCorretor: number;
     segurado: string;
     nomeFantasia?: string;
     cnpj: string;
@@ -692,45 +684,20 @@ export interface ClienteFilters extends PaginationParams {
     status?: Cliente["status"];
 }
 
-// Tipos para parâmetros de seguro (ClienteContainerSeguro)
-export interface ClienteContainerSeguro {
-    idCliente: number;
+// Taxa Seguradora × TipoContainer (Fase 7) — substitui ClienteContainerSeguro
+export interface SeguradoraContainerTaxa {
+    idSeguradoraContainerTaxa: number;
+    idSeguradora: number;
     idTipoContainer: number;
-    versao: number;
-    taxaSeguro: number;
-    valorContainerDecimal: number;
-    vigenciaInicio: string;
-    vigenciaFim: string | null;
+    taxaPercentual: number;
     ativo: boolean;
-    dataCriacao: string;
-    dataAtualizacao: string;
-    criadoPor: number | null;
-    atualizadoPor: number | null;
-    deletadoEm: string | null;
-    // Relacionamentos
-    cliente?: Cliente;
+    criadoEm: string;
+    atualizadoEm: string;
     tipoContainer?: {
         idTipoContainer: number;
         tipoContainer: string;
         descricao?: string;
-        ativo: boolean;
     };
-}
-
-export interface ClienteContainerSeguroCreate {
-    idCliente: number;
-    idTipoContainer: number;
-    taxaSeguro: number;
-    valorContainerDecimal: number;
-    vigenciaInicio: string;
-    vigenciaFim?: string | null;
-}
-
-export interface ClienteContainerSeguroUpdate {
-    taxaSeguro?: number;
-    valorContainerDecimal?: number;
-    vigenciaInicio?: string;
-    vigenciaFim?: string | null;
 }
 
 // Tipos para seguradoras
@@ -810,7 +777,6 @@ export interface SeguradoraCreate {
         estado: string;
         cep: string;
     };
-    idCorretor?: number;
 }
 
 export interface SeguradoraUpdate {

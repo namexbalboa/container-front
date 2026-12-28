@@ -1,0 +1,77 @@
+{
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "edit": "编辑",
+    "delete": "删除",
+    "confirm": "确认",
+    "close": "关闭",
+    "search": "搜索",
+    "filter": "筛选",
+    "loading": "加载中...",
+    "noData": "无数据",
+    "yes": "是",
+    "no": "否",
+    "back": "返回",
+    "next": "下一步",
+    "submit": "提交",
+    "create": "创建",
+    "update": "更新",
+    "actions": "操作",
+    "status": "状态",
+    "active": "启用",
+    "inactive": "停用",
+    "all": "全部",
+    "language": "语言"
+  },
+  "auth": {
+    "login": "登录",
+    "logout": "退出",
+    "email": "邮箱",
+    "password": "密码",
+    "forgotPassword": "忘记密码",
+    "rememberMe": "记住我",
+    "loginTitle": "进入平台",
+    "loginSubtitle": "使用您的凭据登录",
+    "loginError": "凭据无效",
+    "loginSuccess": "欢迎!"
+  },
+  "menu": {
+    "dashboard": "仪表板",
+    "containers": "集装箱",
+    "trips": "航次",
+    "averbacoes": "保险批单",
+    "clients": "客户",
+    "insurers": "保险公司",
+    "users": "用户",
+    "profiles": "角色",
+    "parameters": "参数",
+    "reports": "报告",
+    "audit": "审计",
+    "settings": "设置"
+  },
+  "dashboard": {
+    "title": "仪表板",
+    "subtitle": "运营概览",
+    "kpis": {
+      "containers": "活动集装箱",
+      "trips": "进行中的航次",
+      "averbacoes": "本月批单",
+      "premio": "累计保费"
+    }
+  },
+  "profile": {
+    "myProfile": "我的资料",
+    "languagePreference": "语言偏好",
+    "languageUpdated": "语言已更新",
+    "languageUpdateError": "无法更新语言"
+  },
+  "wizard": {
+    "semTaxa": "无费率",
+    "selecioneSeguradora": "请在第1步选择保险公司以计算保费。",
+    "tiposSemTaxaTitulo": "无费率的集装箱类型",
+    "tiposSemTaxaBody": "所选保险公司未设置以下类型的费率:{{tipos}}。这些集装箱的保费将为零,直到您设置费率。",
+    "previewBackend": "前端预览使用保险公司费率。创建批单时后端会重新计算最终值。",
+    "cadastrarTaxas": "设置费率"
+  }
+}

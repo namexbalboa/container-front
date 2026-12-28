@@ -17,6 +17,7 @@ import {
     PaginationInfo,
 } from "@/types/api";
 import { useApi } from "@/lib/api";
+import { DataFilters } from "@/components/composed/DataFilters";
 import {
     containerStatusMeta,
     containerStatusValues,
@@ -276,17 +277,6 @@ export default function ContainersPage() {
         }
     };
 
-    const handleFilter = () => {
-        setFilters((prev) => ({
-            ...prev,
-            page: 1,
-            search: filterDraft.search.trim() || undefined,
-            nrContainer: filterDraft.nrContainer.trim() || undefined,
-            statusContainer: (filterDraft.statusContainer as ContainerStatus) || undefined,
-            idTipoContainer: filterDraft.idTipoContainer ? Number(filterDraft.idTipoContainer) : undefined,
-        }));
-    };
-
     const handleClearFilters = () => {
         setFilterDraft(emptyFilterDraft);
         setFilters({ page: 1, limit: filters.limit ?? 10 });
@@ -320,79 +310,56 @@ export default function ContainersPage() {
                 </button>
             </div>
 
-            <div className="bg-[hsl(var(--card))] shadow rounded-lg">
-                <div className="px-4 py-5 sm:p-6">
-                    <h2 className="text-base font-semibold text-[hsl(var(--foreground))]">Filtros</h2>
-                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                            <label htmlFor="filterSearch" className="block text-sm font-medium text-[hsl(var(--foreground))]">Buscar</label>
-                            <input
-                                id="filterSearch"
-                                type="text"
-                                value={filterDraft.search}
-                                onChange={(event) => setFilterDraft((draft) => ({ ...draft, search: event.target.value }))}
-                                className="mt-1 block w-full rounded-md border-[hsl(var(--input))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-sm focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary))]"
-                                placeholder="Buscar por numero, proprietario..."
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="filterNr" className="block text-sm font-medium text-[hsl(var(--foreground))]">Numero</label>
-                            <input
-                                id="filterNr"
-                                type="text"
-                                value={filterDraft.nrContainer}
-                                onChange={(event) => setFilterDraft((draft) => ({ ...draft, nrContainer: event.target.value }))}
-                                className="mt-1 block w-full rounded-md border-[hsl(var(--input))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-sm focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary))]"
-                                placeholder="Pesquisar por numero"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="filterStatus" className="block text-sm font-medium text-[hsl(var(--foreground))]">Status</label>
-                            <select
-                                id="filterStatus"
-                                value={filterDraft.statusContainer}
-                                onChange={(event) => setFilterDraft((draft) => ({ ...draft, statusContainer: event.target.value }))}
-                                className="mt-1 block w-full rounded-md border-[hsl(var(--input))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-sm focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary))]"
-                            >
-                                <option value="">Todos</option>
-                                {containerStatusValues.map((status) => (
-                                    <option key={status} value={status}>{containerStatusMeta[status].label}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label htmlFor="filterTipo" className="block text-sm font-medium text-[hsl(var(--foreground))]">Tipo de container</label>
-                            <select
-                                id="filterTipo"
-                                value={filterDraft.idTipoContainer}
-                                onChange={(event) => setFilterDraft((draft) => ({ ...draft, idTipoContainer: event.target.value }))}
-                                className="mt-1 block w-full rounded-md border-[hsl(var(--input))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-sm focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary))]"
-                            >
-                                <option value="">Todos</option>
-                                {containerTypes.map((tipo) => (
-                                    <option key={tipo.idTipoContainer} value={String(tipo.idTipoContainer)}>
-                                        {tipo.tipoContainer}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-                    <div className="mt-4 flex justify-end space-x-3">
-                        <button
-                            onClick={handleClearFilters}
-                            className="inline-flex items-center px-4 py-2 rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--background))] text-sm font-medium text-[hsl(var(--foreground))] shadow-sm hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--accent-foreground))]"
-                        >
-                            Limpar
-                        </button>
-                        <button
-                            onClick={handleFilter}
-                            className="inline-flex items-center px-4 py-2 rounded-md border border-transparent bg-[hsl(var(--primary))] text-sm font-medium text-white shadow-sm hover:opacity-90"
-                        >
-                            Filtrar
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <DataFilters
+                fields={[
+                    { type: "search", name: "search", placeholder: "Número, proprietário..." },
+                    {
+                        type: "select",
+                        name: "statusContainer",
+                        label: "Status",
+                        placeholder: "Todos os status",
+                        options: containerStatusValues.map((s) => ({
+                            value: s,
+                            label: containerStatusMeta[s].label,
+                        })),
+                    },
+                    {
+                        type: "select",
+                        name: "idTipoContainer",
+                        label: "Tipo",
+                        placeholder: "Todos os tipos",
+                        options: containerTypes.map((t) => ({
+                            value: t.idTipoContainer,
+                            label: t.tipoContainer,
+                        })),
+                    },
+                ]}
+                values={{
+                    search: filterDraft.search,
+                    statusContainer: filterDraft.statusContainer,
+                    idTipoContainer: filterDraft.idTipoContainer,
+                }}
+                onChange={(v) => {
+                    const draft: FilterDraft = {
+                        search: (v.search as string) ?? "",
+                        nrContainer: "",
+                        statusContainer: (v.statusContainer as string) ?? "",
+                        idTipoContainer:
+                            v.idTipoContainer !== undefined && v.idTipoContainer !== ""
+                                ? String(v.idTipoContainer)
+                                : "",
+                    };
+                    setFilterDraft(draft);
+                    setFilters((prev) => ({
+                        ...prev,
+                        page: 1,
+                        search: draft.search.trim() || undefined,
+                        statusContainer: (draft.statusContainer as ContainerStatus) || undefined,
+                        idTipoContainer: draft.idTipoContainer ? Number(draft.idTipoContainer) : undefined,
+                    }));
+                }}
+                onReset={handleClearFilters}
+            />
 
             {isLoading ? (
                 <div className="flex h-64 items-center justify-center">

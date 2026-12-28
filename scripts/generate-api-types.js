@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const SWAGGER_PATH = path.join(__dirname, '../../APIS/API/documentation/api/swagger.json');
+const SWAGGER_PATH = path.join(__dirname, '../../container-api/documentation/api/swagger.json');
 const OUTPUT_PATH = path.join(__dirname, '../src/types/api-contract.ts');
 
 console.log('🔄 Gerando tipos TypeScript do contrato da API...\n');

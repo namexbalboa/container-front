@@ -44,6 +44,7 @@ function normalizeUsuario(usuario: UsuarioAuth) {
         nome: usuario.nome,
         email: usuario.email,
         status: usuario.status,
+        idioma: (usuario as any).idioma ?? "pt-BR",
         perfil: {
             idPerfil: perfil.idPerfil ?? 0,
             nomePerfil: perfil.nomePerfil ?? "",
@@ -248,7 +249,16 @@ export const authOptions: NextAuthOptions = {
                     token.status = customUser.usuario.status as "ativo" | "inativo" | "bloqueado";
                     token.perfilId = customUser.usuario.perfil?.idPerfil;
                     token.perfilNome = customUser.usuario.perfil?.nomePerfil ?? "";
-                    token.permissoes = customUser.usuario.permissoes ?? [];
+                    // Compacta permissões como string[] "MODULO.ACAO" para reduzir o
+                    // tamanho do cookie de sessão (era >4KB com objetos completos).
+                    const perms = (customUser.usuario.permissoes ?? []) as Array<{
+                        modulo?: string;
+                        acao?: string;
+                    }>;
+                    (token as any).perms = perms
+                        .map((p) => (p.modulo && p.acao ? `${p.modulo}.${p.acao}` : null))
+                        .filter(Boolean) as string[];
+                    (token as any).idioma = customUser.usuario.idioma ?? "pt-BR";
                 }
                 
                 token.accessToken = customUser.accessToken;
@@ -256,6 +266,17 @@ export const authOptions: NextAuthOptions = {
                 token.accessTokenExpires = customUser.accessTokenExpires;
                 
                 return token;
+            }
+
+            // Migra tokens antigos (com `permissoes` em formato objeto) para o
+            // formato compactado `perms: string[]`. Evita que sessões pré-fix
+            // continuem estourando o cookie de 4KB.
+            if (!(token as any).perms && Array.isArray((token as any).permissoes)) {
+                const old = (token as any).permissoes as Array<{ modulo?: string; acao?: string }>;
+                (token as any).perms = old
+                    .map((p) => (p?.modulo && p?.acao ? `${p.modulo}.${p.acao}` : null))
+                    .filter(Boolean) as string[];
+                delete (token as any).permissoes;
             }
 
             if (Date.now() < (token.accessTokenExpires as number)) {
@@ -291,8 +312,23 @@ export const authOptions: NextAuthOptions = {
                 (session.user as any).status = token.status as "ativo" | "inativo" | "bloqueado";
                 (session.user as any).perfilId = token.perfilId;
                 (session.user as any).perfilNome = (token as any).perfilNome ?? "";
-                const permissoes = ((token as any).permissoes ?? []) as Array<{ modulo: string; acao: string }>;
+
+                // Expande as permissões compactadas (string[] "MODULO.ACAO")
+                // de volta para o formato {modulo, acao} esperado pelos consumidores.
+                // Aceita também o formato antigo (Array<{modulo, acao}>) caso venha
+                // de uma sessão anterior à compactação.
+                const rawPerms = (token as any).perms ?? (token as any).permissoes ?? [];
+                const permissoes: Array<{ modulo: string; acao: string }> = Array.isArray(rawPerms)
+                    ? rawPerms.map((p: any) => {
+                          if (typeof p === "string") {
+                              const [modulo, ...rest] = p.split(".");
+                              return { modulo: modulo ?? "", acao: rest.join(".") };
+                          }
+                          return { modulo: p?.modulo ?? "", acao: p?.acao ?? "" };
+                      })
+                    : [];
                 (session.user as any).permissoes = permissoes;
+                (session.user as any).idioma = (token as any).idioma ?? "pt-BR";
                 (session.user as any).perfil = {
                     idPerfil: token.perfilId ?? 0,
                     nomePerfil: (token as any).perfilNome ?? "",

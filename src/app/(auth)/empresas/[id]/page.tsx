@@ -13,7 +13,6 @@ import {
   ModernTabsTrigger,
   ModernTabsContent
 } from "@/components/ui/modern-tabs";
-import ParametrosSeguroTab from "../components/ParametrosSeguroTab";
 
 export default function EmpresaDetailPage() {
   const params = useParams<{ id: string }>();
@@ -100,12 +99,6 @@ export default function EmpresaDetailPage() {
           >
             Dados Gerais
           </ModernTabsTrigger>
-          <ModernTabsTrigger
-            value="parametros"
-            icon={<Settings className="h-4 w-4" />}
-          >
-            Parâmetros de Seguro
-          </ModernTabsTrigger>
         </ModernTabsList>
 
         <ModernTabsContent value="geral" className="space-y-6">
@@ -179,12 +172,6 @@ export default function EmpresaDetailPage() {
           </div>
         </ModernTabsContent>
 
-        <ModernTabsContent value="parametros" className="space-y-6">
-          <ParametrosSeguroTab
-            idCliente={empresa.idCliente}
-            razaoSocial={empresa.razaoSocial}
-          />
-        </ModernTabsContent>
       </ModernTabs>
     </div>
   );

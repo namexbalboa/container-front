@@ -8,11 +8,12 @@ import { apiService } from "@/lib/api";
 import { Modal, ModalFooter } from "@/components/shared/Modal";
 import { ContainerTripSelection } from "../AverbacaoWizard";
 import { formatCurrency, formatDate } from "@/lib/format-utils";
-import type { ContainerTrip, ClienteContainerSeguro } from "@/types/api";
+import type { ContainerTrip } from "@/types/api";
 
 interface Step3SelectContainersProps {
   data: {
     clienteId: number | null;
+    seguradoraId?: number | null;
     periodoInicio: string;
     periodoFim: string;
     selectedTrips: ContainerTrip[];
@@ -20,6 +21,8 @@ interface Step3SelectContainersProps {
   };
   onUpdate: (data: any) => void;
 }
+
+import { useSeguradoraTaxas } from "@/hooks/use-seguradora-taxas";
 
 export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersProps) {
   const { data: session } = useSession();
@@ -31,69 +34,17 @@ export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersP
   const [editingContainer, setEditingContainer] = useState<ContainerTripSelection | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"available" | "selected">("available");
-  const [parametrosSeguro, setParametrosSeguro] = useState<ClienteContainerSeguro[]>([]);
-  const [isLoadingParametros, setIsLoadingParametros] = useState(false);
 
-  // Função para buscar parâmetros de seguro do cliente
-  const loadParametrosSeguro = async (clienteId: number) => {
-    if (isLoadingParametros || parametrosSeguro.length > 0) return;
-
-    setIsLoadingParametros(true);
-    try {
-      const response = await apiService.getParametrosSeguroCliente(clienteId);
-      if (response.success && response.data) {
-        setParametrosSeguro(response.data);
-        console.log(`[Step3] Carregados ${response.data.length} parâmetros de seguro`);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar parâmetros de seguro:", error);
-      showAlert("warning", "Não foi possível carregar os parâmetros de seguro. Os valores de prêmio não serão calculados automaticamente.");
-    } finally {
-      setIsLoadingParametros(false);
-    }
+  // Preview de prêmio: valorContainer × taxa(seguradora, tipoContainer).
+  // Mesma fórmula do back — fonte de verdade ainda é o cálculo no submit.
+  const { taxaPorTipoNome } = useSeguradoraTaxas(data.seguradoraId);
+  const calcularPremio = (tipoContainer: string | undefined, valorContainer: number | undefined): number => {
+    const taxa = tipoContainer ? taxaPorTipoNome.get(tipoContainer) : undefined;
+    if (!taxa || !valorContainer) return 0;
+    return Number(valorContainer) * taxa;
   };
-
-  // Função para calcular o prêmio baseado no tipo de container (seguro de casco)
-  const calcularPremio = (tipoContainer: string | undefined): number => {
-    console.log(`[Step3 calcularPremio] Tentando calcular para tipo="${tipoContainer}", parametros.length=${parametrosSeguro.length}`);
-
-    if (!tipoContainer || parametrosSeguro.length === 0) {
-      console.log(`[Step3 calcularPremio] Retornando 0: tipoContainer=${!!tipoContainer}, parametros=${parametrosSeguro.length}`);
-      return 0;
-    }
-
-    // Log de todos os parâmetros disponíveis
-    console.log(`[Step3 calcularPremio] Parâmetros disponíveis:`, parametrosSeguro.map(p => ({
-      idTipo: p.idTipoContainer,
-      tipo: p.tipoContainer?.tipoContainer,
-      valorContainer: p.valorContainerDecimal,
-      taxa: p.taxaSeguro,
-      ativo: p.ativo
-    })));
-
-    // Buscar o parâmetro correspondente ao tipo de container
-    const parametro = parametrosSeguro.find(
-      (p) => p.tipoContainer?.tipoContainer === tipoContainer && p.ativo
-    );
-
-    if (!parametro) {
-      console.warn(`[Step3 calcularPremio] ⚠️ Parâmetro não encontrado para tipo: "${tipoContainer}"`);
-      console.warn(`[Step3 calcularPremio] Tipos disponíveis:`, parametrosSeguro.map(p => `"${p.tipoContainer?.tipoContainer}"`));
-      return 0;
-    }
-
-    // Calcular prêmio: valorContainer * taxaSeguro (seguro de casco)
-    const premio = parametro.valorContainerDecimal * parametro.taxaSeguro;
-    console.log(`[Step3 calcularPremio] ✅ Calculado prêmio: R$ ${premio.toFixed(2)} = R$ ${parametro.valorContainerDecimal} × ${parametro.taxaSeguro} (${(parametro.taxaSeguro * 100).toFixed(4)}%)`);
-    return premio;
-  };
-
-  // Carregar parâmetros de seguro quando o clienteId estiver disponível
-  useEffect(() => {
-    if (data.clienteId) {
-      loadParametrosSeguro(data.clienteId);
-    }
-  }, [data.clienteId]);
+  const temTaxa = (tipoContainer: string | undefined): boolean =>
+    !!tipoContainer && taxaPorTipoNome.has(tipoContainer);
 
   // Carregar containers das viagens selecionadas
   useEffect(() => {
@@ -189,7 +140,7 @@ export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersP
         // Selecionar todos os containers automaticamente se não houver seleção prévia
         if (data.containerTrips.length === 0 && allContainers.length > 0) {
           const allSelected: ContainerTripSelection[] = allContainers.map((container) => {
-            const valorPremio = calcularPremio(container.tipoContainer);
+            const valorPremio = calcularPremio(container.tipoContainer, (container as any).valorMercadoria ?? (container as any).valorContainer);
             const valorMercadoria = container.valorMercadoria || 0;
 
             return {
@@ -233,7 +184,7 @@ export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersP
       onUpdate({ containerTrips: updatedTrips });
     } else {
       // Adiciona convertendo ContainerTrip para ContainerTripSelection com prêmio calculado
-      const valorPremio = calcularPremio(container.tipoContainer);
+      const valorPremio = calcularPremio(container.tipoContainer, (container as any).valorMercadoria ?? (container as any).valorContainer);
       const valorMercadoria = container.valorMercadoria || 0;
 
       const newTrip: ContainerTripSelection = {
@@ -271,7 +222,7 @@ export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersP
     } else {
       // Selecionar todos os trips filtrados
       const newTrips: ContainerTripSelection[] = filtered.map((container) => {
-        const valorPremio = calcularPremio(container.tipoContainer);
+        const valorPremio = calcularPremio(container.tipoContainer, (container as any).valorMercadoria ?? (container as any).valorContainer);
         const valorMercadoria = container.valorMercadoria || 0;
 
         return {
@@ -304,7 +255,7 @@ export function Step3SelectContainers({ data, onUpdate }: Step3SelectContainersP
   const handleSelectAll = () => {
     const filtered = getFilteredAvailableContainers();
     const newTrips: ContainerTripSelection[] = filtered.map((container) => {
-      const valorPremio = calcularPremio(container.tipoContainer);
+      const valorPremio = calcularPremio(container.tipoContainer, (container as any).valorMercadoria ?? (container as any).valorContainer);
       const valorMercadoria = container.valorMercadoria || 0;
 
       return {
@@ -753,6 +704,14 @@ function SelectedContainersView({
                 {container.tipoContainer && (
                   <span className="ml-2 text-xs text-zinc-500">
                     ({container.tipoContainer})
+                  </span>
+                )}
+                {data.seguradoraId && container.tipoContainer && !temTaxa(container.tipoContainer) && (
+                  <span
+                    className="ml-2 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800"
+                    title="A seguradora escolhida não tem taxa cadastrada para este tipo de container"
+                  >
+                    sem taxa
                   </span>
                 )}
               </td>

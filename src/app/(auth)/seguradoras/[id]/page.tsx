@@ -244,6 +244,15 @@ export default function SeguradoraDetalhesPage() {
                 <div className="flex items-center gap-2">
                     {canUpdate && (
                         <Button
+                            variant="outline"
+                            onClick={() => router.push(`/seguradoras/${seguradoraId}/taxas`)}
+                            className="flex items-center gap-2"
+                        >
+                            Taxas de seguro
+                        </Button>
+                    )}
+                    {canUpdate && (
+                        <Button
                             onClick={() => router.push(`/seguradoras/${seguradoraId}/editar`)}
                             className="flex items-center gap-2"
                         >

@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency, formatDate } from "@/lib/format-utils";
-import type { Averbacao, AverbacaoContainerResumo, ClienteContainerSeguro } from "@/types/api";
+import type { Averbacao, AverbacaoContainerResumo } from "@/types/api";
 
 const toArray = (averbacao: Averbacao): any[] => {
   if (averbacao.containers?.length) {
@@ -46,10 +46,9 @@ const toArray = (averbacao: Averbacao): any[] => {
 
 type Props = {
   averbacao: Averbacao;
-  parametrosSeguro?: ClienteContainerSeguro[];
 };
 
-export function AverbacaoContainersTable({ averbacao, parametrosSeguro = [] }: Props) {
+export function AverbacaoContainersTable({ averbacao }: Props) {
   const containers = toArray(averbacao);
 
   if (containers.length === 0) {

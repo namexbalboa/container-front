@@ -1,45 +1,55 @@
-"use strict";
+"use client";
 
-import React from "react";
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
-interface BadgeProps {
-    children: React.ReactNode;
-    variant?: "default" | "success" | "warning" | "danger" | "info" | "secondary";
-    size?: "sm" | "md" | "lg";
-    className?: string;
-}
+const badgeVariants = cva(
+    "inline-flex items-center font-medium rounded-full ring-1 ring-inset transition-colors",
+    {
+        variants: {
+            variant: {
+                default:
+                    "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] ring-[hsl(var(--border))]",
+                primary:
+                    "bg-[hsl(var(--primary))/12] text-[hsl(var(--primary))] ring-[hsl(var(--primary))/30]",
+                secondary:
+                    "bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))] ring-[hsl(var(--border))]",
+                success:
+                    "bg-[hsl(var(--success))/14] text-[hsl(var(--success))] ring-[hsl(var(--success))/30]",
+                warning:
+                    "bg-[hsl(var(--warning))/14] text-[hsl(var(--warning))] ring-[hsl(var(--warning))/30]",
+                danger:
+                    "bg-[hsl(var(--destructive))/14] text-[hsl(var(--destructive))] ring-[hsl(var(--destructive))/30]",
+                info:
+                    "bg-[hsl(var(--info))/14] text-[hsl(var(--info))] ring-[hsl(var(--info))/30]",
+            },
+            size: {
+                sm: "px-2 py-0.5 text-xs",
+                md: "px-2.5 py-1 text-sm",
+                lg: "px-3 py-1.5 text-base",
+            },
+        },
+        defaultVariants: {
+            variant: "default",
+            size: "md",
+        },
+    }
+);
 
-const Badge: React.FC<BadgeProps> = ({ 
-    children, 
-    variant = "default", 
-    size = "md", 
-    className = "" 
-}) => {
-    const baseClasses = "inline-flex items-center font-medium rounded-full";
-    
-    const variantClasses = {
-        default: "bg-gray-100 text-gray-800 ",
-        success: "bg-green-100 text-green-800 ",
-        warning: "bg-yellow-100 text-yellow-800 ",
-        danger: "bg-red-100 text-red-800 ",
-        info: "bg-blue-100 text-blue-800 ",
-        secondary: "bg-secondary text-secondary-foreground"
-    };
-    
-    const sizeClasses = {
-        sm: "px-2 py-1 text-xs",
-        md: "px-2.5 py-1.5 text-sm",
-        lg: "px-3 py-2 text-base"
-    };
-    
-    return (
-        <span 
-            className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
-        >
-            {children}
-        </span>
-    );
-};
+export interface BadgeProps
+    extends React.HTMLAttributes<HTMLSpanElement>,
+        VariantProps<typeof badgeVariants> {}
 
-export { Badge };
-export type { BadgeProps };
+const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
+    ({ className, variant, size, ...props }, ref) => (
+        <span
+            ref={ref}
+            className={cn(badgeVariants({ variant, size }), className)}
+            {...props}
+        />
+    )
+);
+Badge.displayName = "Badge";
+
+export { Badge, badgeVariants };

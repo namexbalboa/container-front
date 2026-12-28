@@ -1,0 +1,77 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "close": "Close",
+    "search": "Search",
+    "filter": "Filter",
+    "loading": "Loading...",
+    "noData": "No data found",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "next": "Next",
+    "submit": "Submit",
+    "create": "Create",
+    "update": "Update",
+    "actions": "Actions",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "all": "All",
+    "language": "Language"
+  },
+  "auth": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password",
+    "rememberMe": "Remember me",
+    "loginTitle": "Access the platform",
+    "loginSubtitle": "Use your credentials to sign in",
+    "loginError": "Invalid credentials",
+    "loginSuccess": "Welcome!"
+  },
+  "menu": {
+    "dashboard": "Dashboard",
+    "containers": "Containers",
+    "trips": "Trips",
+    "averbacoes": "Endorsements",
+    "clients": "Clients",
+    "insurers": "Insurers",
+    "users": "Users",
+    "profiles": "Profiles",
+    "parameters": "Parameters",
+    "reports": "Reports",
+    "audit": "Audit",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Operations overview",
+    "kpis": {
+      "containers": "Active containers",
+      "trips": "Trips in progress",
+      "averbacoes": "Endorsements this month",
+      "premio": "Accumulated premium"
+    }
+  },
+  "profile": {
+    "myProfile": "My profile",
+    "languagePreference": "Language preference",
+    "languageUpdated": "Language updated",
+    "languageUpdateError": "Could not update language"
+  },
+  "wizard": {
+    "semTaxa": "no rate",
+    "selecioneSeguradora": "Pick an insurer in Step 1 to calculate premiums.",
+    "tiposSemTaxaTitulo": "Container types without a rate",
+    "tiposSemTaxaBody": "The selected insurer has no rate for: {{tipos}}. Those containers will have zero premium until you set the rate.",
+    "previewBackend": "Front-end preview using the insurer's rates. Final value is recalculated on the backend when the endorsement is created.",
+    "cadastrarTaxas": "Set rates"
+  }
+}

@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import AuthProvider from "@/components/providers/session-provider";
 import { SessionSyncProvider } from "@/components/providers/session-sync-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { AlertProvider } from "@/contexts/AlertContext";
 import { LoadingProvider } from "@/contexts/LoadingContext";
 import { GlobalLoadingWrapper } from "@/components/shared/GlobalLoadingWrapper";
@@ -40,15 +41,17 @@ export default async function RootLayout({
         >
           <AuthProvider session={session}>
             <SessionSyncProvider>
-              <AlertProvider>
-                <LoadingProvider>
-                  <GlobalLoadingWrapper />
-                  <RouteLoadingMonitor />
-                  <div className="min-h-screen">
-                    {children}
-                  </div>
-                </LoadingProvider>
-              </AlertProvider>
+              <I18nProvider>
+                <AlertProvider>
+                  <LoadingProvider>
+                    <GlobalLoadingWrapper />
+                    <RouteLoadingMonitor />
+                    <div className="min-h-screen">
+                      {children}
+                    </div>
+                  </LoadingProvider>
+                </AlertProvider>
+              </I18nProvider>
             </SessionSyncProvider>
           </AuthProvider>
         </ThemeProvider>

@@ -1,0 +1,77 @@
+{
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "loading": "Cargando...",
+    "noData": "Sin datos",
+    "yes": "Sí",
+    "no": "No",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "submit": "Enviar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "actions": "Acciones",
+    "status": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "all": "Todos",
+    "language": "Idioma"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "Olvidé mi contraseña",
+    "rememberMe": "Recordarme",
+    "loginTitle": "Acceder a la plataforma",
+    "loginSubtitle": "Use sus credenciales para iniciar sesión",
+    "loginError": "Credenciales inválidas",
+    "loginSuccess": "¡Bienvenido!"
+  },
+  "menu": {
+    "dashboard": "Panel",
+    "containers": "Contenedores",
+    "trips": "Viajes",
+    "averbacoes": "Endosos",
+    "clients": "Clientes",
+    "insurers": "Aseguradoras",
+    "users": "Usuarios",
+    "profiles": "Perfiles",
+    "parameters": "Parámetros",
+    "reports": "Informes",
+    "audit": "Auditoría",
+    "settings": "Configuración"
+  },
+  "dashboard": {
+    "title": "Panel",
+    "subtitle": "Visión general de operaciones",
+    "kpis": {
+      "containers": "Contenedores activos",
+      "trips": "Viajes en curso",
+      "averbacoes": "Endosos del mes",
+      "premio": "Prima acumulada"
+    }
+  },
+  "profile": {
+    "myProfile": "Mi perfil",
+    "languagePreference": "Preferencia de idioma",
+    "languageUpdated": "Idioma actualizado",
+    "languageUpdateError": "No se pudo actualizar el idioma"
+  },
+  "wizard": {
+    "semTaxa": "sin tasa",
+    "selecioneSeguradora": "Elija una aseguradora en el Paso 1 para calcular primas.",
+    "tiposSemTaxaTitulo": "Tipos sin tasa registrada",
+    "tiposSemTaxaBody": "La aseguradora seleccionada no tiene tasa para: {{tipos}}. Esos contenedores tendrán prima cero hasta que registre la tasa.",
+    "previewBackend": "Vista previa con las tasas de la aseguradora. El valor final se recalcula en el backend al crear el endoso.",
+    "cadastrarTaxas": "Registrar tasas"
+  }
+}

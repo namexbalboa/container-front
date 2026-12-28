@@ -7,10 +7,15 @@ import { Loading } from "@/components/ui/loading";
 import { useRouter } from "next/navigation";
 import { useAlert } from "@/contexts/AlertContext";
 import { Input } from "@/components/ui/input";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { useI18n } from "@/hooks/use-i18n";
+// CSS específico desta tela (classe `.login-input` aplicada via className)
+import "@/app/(public)/login/login.css";
 
 export default function LoginForm() {
   const router = useRouter();
   const { showAlert } = useAlert();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
@@ -94,12 +99,15 @@ export default function LoginForm() {
         {/* Formulário */}
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 xl:p-12 overflow-y-auto">
           <div className="w-full max-w-sm">
+            <div className="mb-4 flex justify-end">
+              <LanguageSwitcher />
+            </div>
             <div className="mb-6 sm:mb-8 lg:mb-12">
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-200 mb-2">
-                Entrar
+                {t("auth.loginTitle")}
               </h1>
               <p className="text-slate-400 text-sm sm:text-base">
-                Insira suas credenciais para acessar
+                {t("auth.loginSubtitle")}
               </p>
             </div>
 
@@ -112,8 +120,8 @@ export default function LoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={loading}
-                  placeholder="Email"
-                  className="h-11 sm:h-12"
+                  placeholder={t("auth.email")}
+                  className="login-input"
                 />
               </div>
 
@@ -125,8 +133,8 @@ export default function LoginForm() {
                   onChange={(e) => setSenha(e.target.value)}
                   required
                   disabled={loading}
-                  placeholder="Senha"
-                  className="h-11 sm:h-12"
+                  placeholder={t("auth.password")}
+                  className="login-input"
                 />
               </div>
 
@@ -138,10 +146,10 @@ export default function LoginForm() {
                 {loading ? (
                   <div className="flex items-center justify-center">
                     <Loading size="sm" className="mr-2" />
-                    Entrando...
+                    {t("common.loading")}
                   </div>
                 ) : (
-                  "Entrar"
+                  t("auth.login")
                 )}
               </button>
             </form>
